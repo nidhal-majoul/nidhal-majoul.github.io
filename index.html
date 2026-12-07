@@ -36,6 +36,18 @@ h2 .dot,.name .dot{color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 12px 26px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
 .rv{transition:transform .9s var(--ease),opacity .9s var(--ease)}
 .js .rv:not(.in){transform:translateY(32px);opacity:0}
+.cursor{position:fixed;left:0;top:0;z-index:999;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 85%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);pointer-events:none;opacity:0;transition:opacity .2s,width .25s var(--ease),height .25s var(--ease),margin .25s var(--ease),background .25s}
+.cursor.on{opacity:1}
+.cursor.big{width:46px;height:46px;margin:-23px 0 0 -23px;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.cursor.down{width:16px;height:16px;margin:-8px 0 0 -8px}
+@media (hover:hover) and (pointer:fine){html.cc,html.cc *{cursor:none!important}}
+@media (hover:none),(pointer:coarse){.cursor{display:none}}
+.card{position:relative;isolation:isolate;--mx:50%;--my:50%}
+.card::after,.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s}
+.card::after{z-index:2;background:radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 5%,transparent) 40%,transparent 72%)}
+.card::before{z-index:3;padding:1.5px;background:radial-gradient(190px circle at var(--mx) var(--my),var(--accent),color-mix(in srgb,var(--accent) 60%,var(--cyan)) 30%,transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.card.hot::after,.card.hot::before{opacity:1}
+:root[data-theme=dark] .card::after{background:radial-gradient(340px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--cyan) 6%,transparent) 45%,transparent 74%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv:not(.in){transform:none;opacity:1}}
 </style>
 </head>
@@ -54,6 +66,7 @@ h2 .dot,.name .dot{color:var(--accent)}
 #loader .track{width:220px;height:3px;margin:0 auto;background:var(--line);border-radius:3px;overflow:hidden}
 #loader .track i{display:block;height:100%;width:0;background:var(--accent)}
 </style>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
 <div id="loader" aria-hidden="true"><div class="in"><small>nidhal-majoul</small><h3>Loading<span style="color:var(--accent)">.</span></h3><p>Booting the robots</p><b><span id="ldn">0</span><sup>%</sup></b><div class="track"><i id="ldb"></i></div></div></div>
 
 <style>
@@ -230,13 +243,9 @@ h2 .dot,.name .dot{color:var(--accent)}
 @media (max-width:900px){.skills{grid-template-columns:1fr}.sk,.sk.w3{grid-column:auto}}
 </style>
 <section id="skills"><div class="wrap">
-<div class="rv"><p class="eyebrow">My skills</p><h2>Technologies &amp; tools<span class="dot">.</span></h2><p class="sub">What I reach for when a project needs to see, move or decide.</p></div>
+<div class="rv"><p class="eyebrow">My skills</p><h2>Technologies &amp; tools<span class="dot">.</span></h2><p class="sub">The languages I write my projects in.</p></div>
 <div class="skills">
-<div class="card sk w3 rv"><div class="hd"><div><h3>Languages</h3><p>Where the logic lives</p></div><span class="n">01</span></div><div class="chips"><span class="chip"><i></i>Python</span><span class="chip"><i></i>C++</span><span class="chip"><i></i>Java</span><span class="chip"><i></i>SQL</span><span class="chip"><i></i>JavaScript</span><span class="chip"><i></i>HTML/CSS</span></div></div>
-<div class="card sk w3 c rv"><div class="hd"><div><h3>Computer vision &amp; ML</h3><p>Seeing and deciding</p></div><span class="n">02</span></div><div class="chips"><span class="chip"><i></i>YOLOv8</span><span class="chip"><i></i>PyTorch</span><span class="chip"><i></i>OpenCV</span><span class="chip"><i></i>scikit-learn</span><span class="chip"><i></i>NumPy</span><span class="chip"><i></i>K-Means</span></div></div>
-<div class="card sk rv"><div class="hd"><div><h3>Robotics</h3><p>Moving real things</p></div><span class="n">03</span></div><div class="chips"><span class="chip"><i></i>myCobot 280 M5</span><span class="chip"><i></i>Arduino</span><span class="chip"><i></i>MuJoCo</span><span class="chip"><i></i>Digital twin</span></div></div>
-<div class="card sk c rv"><div class="hd"><div><h3>Software design</h3><p>Structure that lasts</p></div><span class="n">04</span></div><div class="chips"><span class="chip"><i></i>OOP</span><span class="chip"><i></i>Abstract classes</span><span class="chip"><i></i>SOLID</span><span class="chip"><i></i>Tkinter</span></div></div>
-<div class="card sk rv"><div class="hd"><div><h3>Tools</h3><p>Everyday kit</p></div><span class="n">05</span></div><div class="chips"><span class="chip"><i></i>Git</span><span class="chip"><i></i>GitHub</span><span class="chip"><i></i>CMake</span><span class="chip"><i></i>TCP sockets</span><span class="chip"><i></i>LaTeX</span></div></div>
+<div class="card sk w3 rv" style="grid-column:1/-1"><div class="hd"><div><h3>Languages</h3><p>Where the logic lives</p></div><span class="n">01</span></div><div class="chips"><span class="chip"><i></i>Python</span><span class="chip"><i></i>C++</span><span class="chip"><i></i>Java</span><span class="chip"><i></i>SQL</span><span class="chip"><i></i>JavaScript</span><span class="chip"><i></i>HTML/CSS</span></div></div>
 </div>
 </div></section>
 
@@ -454,6 +463,23 @@ const sections=['home','about','skills','projects','contact'].map(id=>document.g
 const spy=()=>{const y=innerHeight*.35;let cur='home';for(const s of sections){if(s.getBoundingClientRect().top<=y)cur=s.id}if(innerHeight+scrollY>=document.body.scrollHeight-4)cur='contact';setActive(cur)};
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
 document.fonts?.ready.then(spy);
+
+const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
+if(fine){
+  const cur=document.getElementById('cursor');root.classList.add('cc');
+  let tx=-100,ty=-100,cx=-100,cy=-100;
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;cur.classList.add('on');cur.classList.toggle('big',!!e.target.closest('a,button'))},{passive:true});
+  document.addEventListener('pointerleave',()=>cur.classList.remove('on'));
+  addEventListener('pointerdown',()=>cur.classList.add('down'));
+  addEventListener('pointerup',()=>cur.classList.remove('down'));
+  const k=reduce?1:.25;
+  const loop=()=>{cx+=(tx-cx)*k;cy+=(ty-cy)*k;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};loop();
+  document.querySelectorAll('.card').forEach(c=>{
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+    c.addEventListener('pointerenter',()=>c.classList.add('hot'));
+    c.addEventListener('pointerleave',()=>c.classList.remove('hot'));
+  });
+}
 
 const por=document.getElementById('portrait'),ph=por.querySelector('.photo');
 if(!reduce){
