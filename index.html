@@ -54,20 +54,26 @@ h2 .dot,.name .dot{color:var(--accent)}
 <body>
 
 <style>
-#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity .6s var(--ease),visibility .6s;animation:auto-out .01s 4s forwards}
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity .7s var(--ease),visibility .7s;animation:auto-out .01s 9s forwards}
 #loader.done{opacity:0;visibility:hidden}
+#loader.done .kb{transform:rotateX(52deg) translateY(60px) scale(.9);opacity:0}
 @keyframes auto-out{to{opacity:0;visibility:hidden}}
-#loader .in{text-align:center}
-#loader small{font:500 12px var(--mono);letter-spacing:.2em;color:var(--accent);text-transform:uppercase}
-#loader h3{font:700 32px/1 var(--display);margin:14px 0 8px}
-#loader p{margin:0;color:var(--muted);font-size:14px}
-#loader b{display:block;font:700 clamp(80px,14vw,140px)/1 var(--display);letter-spacing:-.05em;margin:22px 0 10px;font-variant-numeric:tabular-nums}
-#loader b sup{font-size:.35em;color:var(--accent);vertical-align:top}
-#loader .track{width:220px;height:3px;margin:0 auto;background:var(--line);border-radius:3px;overflow:hidden}
-#loader .track i{display:block;height:100%;width:0;background:var(--accent)}
+#loader .in{display:grid;justify-items:center;gap:clamp(28px,6vh,56px);padding:24px}
+.screen{min-height:1.1em;font:700 clamp(34px,6.5vw,76px)/1.1 var(--display);letter-spacing:-.04em;white-space:pre;text-align:center}
+.screen .hl{color:var(--accent)}
+.screen .cur{display:inline-block;width:.07em;height:.9em;margin-left:.06em;vertical-align:-.08em;background:var(--accent);animation:blink 1s steps(1) infinite}
+.stage{perspective:1100px}
+.kb{display:grid;gap:clamp(4px,.7vw,8px);padding:clamp(12px,1.6vw,20px);border-radius:22px;background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);box-shadow:0 40px 60px -30px rgba(0,0,0,.45),0 10px 0 -2px color-mix(in srgb,var(--ink) 14%,var(--surface2));transform:rotateX(38deg);transform-origin:50% 60%;transition:transform .8s var(--ease),opacity .6s}
+.kb .row{display:flex;gap:clamp(4px,.7vw,8px);justify-content:center}
+.key{--d:0ms;width:clamp(26px,4.6vw,52px);height:clamp(26px,4.6vw,52px);border-radius:clamp(6px,.8vw,10px);display:grid;place-items:center;font:600 clamp(10px,1.3vw,15px)/1 var(--mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);box-shadow:0 clamp(3px,.45vw,5px) 0 color-mix(in srgb,var(--ink) 16%,var(--surface2));transform:translateY(-120px);opacity:0;animation:drop .55s var(--ease) var(--d) forwards;transition:transform .08s,box-shadow .08s,background .12s,color .12s}
+.key.w{width:clamp(150px,30vw,340px)}
+.key.on{transform:translateY(clamp(3px,.45vw,5px));box-shadow:0 0 0 transparent;background:var(--accent);color:#fff;border-color:var(--accent)}
+@keyframes drop{to{transform:none;opacity:1}}
+.skip{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);font:500 13px var(--body);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer}
+.skip:hover{color:var(--ink)}
 </style>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
-<div id="loader" aria-hidden="true"><div class="in"><small>nidhal-majoul</small><h3>Loading<span style="color:var(--accent)">.</span></h3><p>Booting the robots</p><b><span id="ldn">0</span><sup>%</sup></b><div class="track"><i id="ldb"></i></div></div></div>
+<div id="loader" aria-hidden="true"><div class="in"><div class="screen" id="screen"><span class="cur"></span></div><div class="stage"><div class="kb" id="kb"></div></div></div><button class="skip" id="skip">Skip intro</button></div>
 
 <style>
 .nav{position:fixed;top:16px;left:0;right:0;z-index:50;padding:0 16px}
@@ -418,12 +424,30 @@ const root=document.documentElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 root.classList.add('js');
 
-const loader=document.getElementById('loader'),ldn=document.getElementById('ldn'),ldb=document.getElementById('ldb');
-const finish=()=>{loader.classList.add('done')};
-if(reduce){finish()}else{
-  let t0=null;
-  const tick=t=>{t0??=t;const p=Math.min((t-t0)/1300,1),v=Math.round(100*(1-Math.pow(1-p,3)));ldn.textContent=v;ldb.style.width=v+'%';p<1?requestAnimationFrame(tick):setTimeout(finish,250)};
-  requestAnimationFrame(tick);
+const loader=document.getElementById('loader');
+let seen=false;try{seen=sessionStorage.getItem('intro_seen')==='1'}catch(e){}
+const timers=[];
+const finish=()=>{timers.forEach(clearTimeout);loader.classList.add('done');try{sessionStorage.setItem('intro_seen','1')}catch(e){}};
+if(reduce||seen){loader.style.transition='none';finish()}else{
+  const rows=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM,.'];
+  const kb=document.getElementById('kb'),screen=document.getElementById('screen'),cur=screen.querySelector('.cur');
+  let n=0;
+  kb.innerHTML=rows.map(r=>'<div class="row">'+[...r].map(c=>`<span class="key" data-k="${c}" style="--d:${(n++)*22}ms">${c}</span>`).join('')+'</div>').join('')+`<div class="row"><span class="key w" data-k=" " style="--d:${n*22}ms"></span></div>`;
+  const key=c=>kb.querySelector(`[data-k="${c===' '?' ':c.toUpperCase()}"]`);
+  const text='Hi, I am Nidhal.';
+  const hlFrom=text.indexOf('Nidhal');
+  let t=n*22+700;
+  [...text].forEach((c,i)=>{
+    timers.push(setTimeout(()=>{
+      const k=key(c);if(k){k.classList.add('on');setTimeout(()=>k.classList.remove('on'),110)}
+      const span=document.createElement('span');span.textContent=c;if(i>=hlFrom&&c!=='.')span.className='hl';
+      screen.insertBefore(span,cur);
+    },t));
+    t+=c===' '?150:c===','?220:95+Math.random()*50;
+  });
+  timers.push(setTimeout(finish,t+900));
+  document.getElementById('skip').addEventListener('click',finish);
+  addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter')finish()},{once:true});
 }
 
 document.getElementById('theme').addEventListener('click',()=>{
@@ -441,13 +465,13 @@ if(!reduce){
     if(del){i--;typed.textContent=w.slice(0,i);if(i===0){del=false;r=(r+1)%roles.length}setTimeout(step,i===0?300:35)}
     else{i++;typed.textContent=roles[r].slice(0,i);if(i===roles[r].length){del=true;setTimeout(step,2200)}else setTimeout(step,70)}
   };
-  setTimeout(step,3200);
+  setTimeout(step,seen?2500:6000);
 }
 
 const count=el=>{const n=+el.dataset.count;if(reduce){el.textContent=n;return}let t0=null;el.textContent='0';const f=t=>{t0??=t;const p=Math.min((t-t0)/1200,1);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 const revealObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObs.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.rv').forEach(el=>revealObs.observe(el));
-const countObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>count(e.target),reduce?0:1500);countObs.unobserve(e.target)}}),{threshold:.6});
+const countObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>count(e.target),loader.classList.contains('done')?0:1500);countObs.unobserve(e.target)}}),{threshold:.6});
 document.querySelectorAll('[data-count]').forEach(el=>countObs.observe(el));
 
 const links=[...document.querySelectorAll('#links a')],pill=document.getElementById('pill');
